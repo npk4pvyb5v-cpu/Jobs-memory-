@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ذاكرة المهن</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&family=Cairo:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column. Title, level picker, stats row, card grid, end screen. */
+:root{
+  --bg:#FBEAF3; --surface:#FFFFFF; --ink:#2B1233; --muted:#6F4C7A; --line:#EBCBE0; --tile:#FFF4FA;
+  --primary:#C72C7A; --primary-ink:#FFFFFF; --sun:#FFC52E; --sun-ink:#33270A;
+  --good:#0E8F5B; --good-bg:#D8F5E6; --focus:#2F5FE8;
+  --shadow:0 4px 0 rgba(43,18,51,.16);
+  --font-display:'Baloo Bhaijaan 2','Cairo',system-ui,sans-serif;
+  --font-body:'Cairo',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1E0F2B; --surface:#2E1A44; --ink:#F9EBFF; --muted:#CDA9DC; --line:#4B2D69; --tile:#38205A;
+    --primary:#FF7BBE; --primary-ink:#2B0A1C; --good:#3DDC97; --good-bg:#12402F; --focus:#FFC52E;
+    --shadow:0 4px 0 rgba(0,0,0,.45); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1E0F2B; --surface:#2E1A44; --ink:#F9EBFF; --muted:#CDA9DC; --line:#4B2D69; --tile:#38205A;
+  --primary:#FF7BBE; --primary-ink:#2B0A1C; --good:#3DDC97; --good-bg:#12402F; --focus:#FFC52E;
+  --shadow:0 4px 0 rgba(0,0,0,.45); color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.5;
+  padding-block:0 36px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+button:disabled{cursor:default}
+.wrap{max-width:640px;margin:0 auto}
+.hero{text-align:center;padding-top:18px}
+.kicker{margin:0;font:700 .8rem/1 var(--font-body);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+h1{margin:6px 0 0;font:800 clamp(2.4rem,11vw,3.6rem)/1.1 var(--font-display)}
+.lead{margin:6px auto 0;color:var(--muted);max-width:34ch}
+.levels{display:flex;gap:8px;justify-content:center;margin:14px 0 10px;flex-wrap:wrap}
+.lv{min-height:44px;padding:6px 18px;border-radius:99px;background:var(--surface);border:3px solid var(--line);font:800 1rem var(--font-display);box-shadow:var(--shadow)}
+.lv[aria-pressed="true"]{background:var(--primary);color:var(--primary-ink);border-color:var(--primary)}
+.stats{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 10px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:6px;align-items:center;background:var(--surface);border-radius:99px;padding:5px 14px;font-weight:700;box-shadow:var(--shadow);font-variant-numeric:tabular-nums}
+.pill.pop{animation:pop .4s}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mgrid.c4{grid-template-columns:repeat(4,1fr)}
+@media (min-width:520px){.mgrid.p6{grid-template-columns:repeat(4,1fr)}}
+.mc{display:block;aspect-ratio:1/1.05;perspective:700px;border-radius:18px;min-width:0}
+.mc .in{display:block;position:relative;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.mc.up .in,.mc.done .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:4px;text-align:center;box-shadow:var(--shadow)}
+.front{background:var(--primary);color:var(--primary-ink);font:800 2.2rem var(--font-display)}
+.back{transform:rotateY(180deg);background:var(--surface);border:3px solid var(--line)}
+.mc.done .back{border-color:var(--good);background:var(--good-bg)}
+.mpic{font-size:clamp(2.2rem,11vw,3.2rem);line-height:1}
+.c4 .mpic{font-size:clamp(1.8rem,9vw,2.6rem)}
+.mword{font:800 clamp(.8rem,3.8vw,1.2rem)/1.15 var(--font-display);overflow-wrap:anywhere}
+.btn{min-height:52px;border-radius:16px;padding:10px 24px;font:800 1.15rem/1.2 var(--font-display);background:var(--sun);color:var(--sun-ink);box-shadow:0 4px 0 rgba(0,0,0,.24)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.24)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:2px solid var(--line);box-shadow:var(--shadow)}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.end{text-align:center;margin-top:14px;background:var(--surface);border-radius:26px;box-shadow:var(--shadow);padding:18px 14px;animation:rise .3s both}
+.end h2{margin:0;font:800 1.7rem/1.2 var(--font-display)}
+.starrow{display:flex;justify-content:center;gap:6px;margin:6px 0}
+.bigstar{color:var(--line)}
+.bigstar svg{width:56px;height:56px;display:block}
+.bigstar.on{color:var(--sun);animation:starIn .55s both;animation-delay:var(--d)}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;display:none}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes starIn{0%{transform:scale(0) rotate(-40deg);opacity:0}70%{transform:scale(1.25);opacity:1}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+</head>
+<body>
+<div id="app" dir="rtl" lang="ar">
+  <div class="wrap">
+    <header class="hero">
+      <p class="kicker">Jobs Memory</p>
+      <h1>ذاكرة المهن</h1>
+      <p class="lead">اقلب بطاقتين: صورة المهنة وكلمتها بالإنجليزية.</p>
+      <div class="levels" role="group" aria-label="المستوى">
+        <button class="lv" data-n="4" aria-pressed="false">سهل</button>
+        <button class="lv" data-n="6" aria-pressed="true">متوسط</button>
+        <button class="lv" data-n="8" aria-pressed="false">صعب</button>
+      </div>
+    </header>
+    <div class="stats">
+      <span class="pill">النقلات <b id="mv">0</b></span>
+      <span class="pill">الأزواج <b id="pr">0 / 6</b></span>
+      <button class="btn ghost" id="restart" style="min-height:40px;padding:4px 16px;font-size:1rem">لعبة جديدة</button>
+    </div>
+    <div id="grid" class="mgrid"></div>
+    <div id="endbox"></div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+'use strict';
+var JOBS=[
+  {en:'doctor',e:'🩺'},{en:'architect',e:'📐'},{en:'engineer',e:'👷'},{en:'teacher',e:'👩‍🏫'},
+  {en:'firefighter',e:'🧑‍🚒'},{en:'nurse',e:'👩‍⚕️'},{en:'housewife',e:'🧹'},{en:'businessman',e:'👨‍💼'},
+  {en:'diver',e:'🤿'},{en:'lawyer',e:'⚖️'},{en:'reporter',e:'🎤'},{en:'cook',e:'👨‍🍳'},
+  {en:'astronaut',e:'🧑‍🚀'},{en:'computer technician',e:'🧑‍💻'},{en:'pilot',e:'🧑‍✈️'}
+];
+var STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z" fill="currentColor"/></svg>';
+var $=function(s){return document.querySelector(s)};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+
+var pairsN=6,G=null,ac=null;
+try{var sv=parseInt(localStorage.getItem('jobsmemory.n'),10);if([4,6,8].indexOf(sv)>-1)pairsN=sv}catch(e){}
+
+function tone(f,d,type,at,v){
+  if(!ac)return;
+  try{var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(at||0);
+    o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+function speak(t){
+  try{if('speechSynthesis' in window){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}}catch(e){}
+}
+function confetti(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var c=$('#confetti'),x=c.getContext('2d'),d=window.devicePixelRatio||1;
+  c.width=innerWidth*d;c.height=innerHeight*d;c.style.display='block';
+  var cols=['#FFC52E','#2F6BFF','#17A862','#E5384F','#7B4DFF','#FF8A3D'],ps=[];
+  for(var i=0;i<140;i++)ps.push({x:Math.random()*c.width,y:-Math.random()*c.height*.4,vx:(Math.random()-.5)*4*d,vy:(2+Math.random()*4)*d,s:(6+Math.random()*8)*d,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[(Math.random()*6)|0]});
+  var t0=performance.now();
+  (function f(t){
+    x.clearRect(0,0,c.width,c.height);
+    ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.05*d;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);x.restore()});
+    if(t-t0<2800)requestAnimationFrame(f);else{x.clearRect(0,0,c.width,c.height);c.style.display='none'}
+  })(t0);
+}
+function later(fn,ms){var g=G;setTimeout(function(){if(G===g)fn()},ms)}
+
+function start(){
+  var cards=[];
+  shuffle(JOBS).slice(0,pairsN).forEach(function(j){cards.push({k:j.en,t:'pic',j:j});cards.push({k:j.en,t:'word',j:j})});
+  cards=shuffle(cards).map(function(c,i){c.id=i;c.state='down';return c});
+  G={cards:cards,open:[],moves:0,found:0,busy:false};
+  var g=$('#grid');
+  g.className='mgrid'+(pairsN===8?' c4':'')+(pairsN===6?' p6':'');
+  g.innerHTML=cards.map(function(c){
+    return '<button class="mc" id="c'+c.id+'" data-id="'+c.id+'" aria-label="بطاقة"><span class="in"><span class="face front">?</span><span class="face back">'+
+      (c.t==='pic'?'<span class="mpic">'+c.j.e+'</span>':'<span class="mword" dir="ltr">'+c.j.en+'</span>')+'</span></span></button>';
+  }).join('');
+  $('#endbox').innerHTML='';
+  stats();
+}
+function stats(pop){
+  $('#mv').textContent=G.moves;
+  $('#pr').textContent=G.found+' / '+pairsN;
+  if(pop){var p=$('#pr').parentNode;p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
+}
+function paint(c){var el=$('#c'+c.id);if(el)el.className='mc'+(c.state==='down'?'':' '+c.state)}
+function flip(id){
+  if(!G||G.busy)return;
+  var c=G.cards[id];if(!c||c.state!=='down')return;
+  c.state='up';tone(520,.06,'square',0,.04);G.open.push(c);paint(c);
+  if(G.open.length<2)return;
+  G.moves++;
+  var a=G.open[0],b=G.open[1];
+  if(a.k===b.k&&a.t!==b.t){
+    a.state=b.state='done';G.open=[];G.found++;
+    paint(a);paint(b);tone(660,.12,0,0);tone(880,.2,0,.1);speak(a.k);stats(true);
+    if(G.found===pairsN)later(finish,900);
+  }else{
+    G.busy=true;stats();
+    later(function(){a.state=b.state='down';G.open=[];G.busy=false;paint(a);paint(b)},900);
+  }
+}
+function finish(){
+  var m=G.moves,t3=pairsN+Math.ceil(pairsN/3),t2=pairsN*2;
+  var stars=m<=t3?3:(m<=t2?2:1);
+  var msg=stars===3?'بطل المهن!':stars===2?'عمل رائع!':'أحسنت! حاول بنقلات أقل';
+  $('#endbox').innerHTML='<section class="end"><h2>'+msg+'</h2><div class="starrow" role="img" aria-label="'+stars+' من 3 نجوم">'+
+    [0,1,2].map(function(i){return '<span class="bigstar'+(i<stars?' on':'')+'" style="--d:'+(i*.25)+'s">'+STAR+'</span>'}).join('')+
+    '</div><p>أنهيت اللعبة في <b>'+m+'</b> نقلة.</p><div class="cta"><button class="btn" id="again">العب مرة أخرى</button></div></section>';
+  [523,659,784,1047].forEach(function(f,i){tone(f,.22,0,i*.12)});
+  if(stars>=2)confetti();
+  var e=$('#endbox');if(e.scrollIntoView)e.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function setLevel(n){
+  pairsN=n;
+  try{localStorage.setItem('jobsmemory.n',String(n))}catch(e){}
+  document.querySelectorAll('.lv').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.n===n))});
+  start();
+}
+document.getElementById('app').addEventListener('click',function(e){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(x){}
+  var t=e.target.closest('button');if(!t)return;
+  if(t.classList.contains('mc'))flip(+t.dataset.id);
+  else if(t.classList.contains('lv'))setLevel(+t.dataset.n);
+  else if(t.id==='restart'||t.id==='again')start();
+});
+document.querySelectorAll('.lv').forEach(function(b){b.setAttribute('aria-pressed',String(+b.dataset.n===pairsN))});
+start();
+})();
+</script>
+
+</body>
+</html>
